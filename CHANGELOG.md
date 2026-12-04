@@ -14,6 +14,36 @@ rates and `CF-Cache-Status` observations in older entries were real when taken
 and do not describe the system today. Check the date before trusting an entry;
 `CLAUDE.md` and `README.md` describe the current state.
 
+## 2026-12-03
+
+### Added
+- **`eyeColor`: the eyes can be recoloured, the same fan-made way the skin can.**
+  Ragnarok Online has no eye-colour option — a character's irises are painted
+  into the head sprite's palette, and every player wears the same ones. But they
+  are painted into *one* entry, which is what makes replacing them possible:
+  `/image?job=1&eyeColor=2f6fd0` renders blue eyes, in every frame, direction and
+  animation at once, and touches nothing else. It combines freely with
+  `skinTone`/`skinColor` and with a hair dye, since none of them claim that entry.
+
+  The entry is found by colour, not by index. Measured over the 84 human head
+  sprites this client ships (42 styles x 2 sexes): every one holds `0x80a387`, the
+  desaturated green the game paints irises with, at exactly one index (139), and
+  the 756 head palettes leave it alone in 83 of the 84 style/sex groups — which is
+  why a hair dye does not wash the eye colour away.
+
+  Three things the sweep turned up and the implementation has to live with. 17 of
+  the 84 sprites never paint the entry at all (their eyes are drawn in pure
+  black), so the parameter is simply invisible on those heads. Of the 66 that do,
+  only head images 0-2 carry irises — the camera-facing frames of stand, walk and
+  sit — so a character turned away, attacking or casting has no colour pixel to
+  change. And male style 42
+  uses the entry for a *hair shade* — 31 to 53 pixels an image, against at most 2
+  for a real iris, and the only group whose head palettes dye that entry along
+  with the hair. A pixel cap (6 an image) tells the two apart, so that head comes
+  back untouched rather than speckled with the requested colour. Doram heads hold
+  the entry but never paint it, so nothing happens there either, and nothing
+  errors.
+
 ## 2026-11-25
 
 ### Fixed

@@ -42,6 +42,12 @@ type Request struct {
 	// jobs. Ragnarok Online has no skin-tone feature — this is fan-made.
 	SkinTone  int
 	SkinColor *raster.Color
+
+	// EyeColor, when non-nil, repaints the head sprite's iris entry with that
+	// colour. Ignored for non-player jobs, and for the head sprites that have no
+	// eye slot to repaint (see eye.go). Ragnarok Online has no eye-colour feature
+	// either — this is fan-made, like the skin tone above it.
+	EyeColor *raster.Color
 }
 
 // Result is the rendered output: one or more frames plus the action's frame
@@ -307,6 +313,7 @@ func (e *Engine) processPlayer(req Request, p Plan, requestFrame *int) ([]*sprit
 	// palettes tint the skin ramp themselves, and the tone must override that.
 	e.applyPalettes(req, body, head, useOutfit)
 	applySkin(req, body, bodyName, head, headName)
+	applyEyeColor(req, head, headName)
 
 	return sprites, interval, nil
 }
