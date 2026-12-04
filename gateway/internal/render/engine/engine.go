@@ -474,18 +474,25 @@ func applySkin(req Request, body *sprite.Sprite, bodyName string, head *sprite.S
 	}
 }
 
-// recolorSkin returns a private copy of the palette with the skin indices
-// replaced. Copying is mandatory: with no dye requested the sprite's Palette is
-// nil and the SPR's embedded palette must be seeded, and with a dye requested the
-// palette is the resource manager's shared cached value, which must never be
-// written in place.
-func recolorSkin(pal, embedded roformat.Palette, slots []skin.SlotIndex, ramp [8]raster.Color) roformat.Palette {
+// privatePalette returns a copy of a sprite's palette that is safe to write to.
+// Copying is mandatory: with no dye requested the sprite's Palette is nil and the
+// SPR's embedded palette must be seeded, and with a dye requested the palette is
+// the resource manager's shared cached value, which must never be written in
+// place. Every palette-editing feature goes through here for that reason.
+func privatePalette(pal, embedded roformat.Palette) roformat.Palette {
 	src := pal
 	if src == nil {
 		src = embedded
 	}
 	out := make(roformat.Palette, len(src))
 	copy(out, src)
+	return out
+}
+
+// recolorSkin returns a private copy of the palette with the skin indices
+// replaced.
+func recolorSkin(pal, embedded roformat.Palette, slots []skin.SlotIndex, ramp [8]raster.Color) roformat.Palette {
+	out := privatePalette(pal, embedded)
 	for _, s := range slots {
 		if s.Index >= 0 && s.Index < len(out) && s.Slot >= 0 && s.Slot < len(ramp) {
 			out[s.Index] = ramp[s.Slot]

@@ -198,7 +198,8 @@ Three limits worth knowing, all measured rather than assumed:
 - **17 of the 84 heads never paint that entry.** Their eyes are drawn in pure
   black and have no colour pixel to change, so `eyeColor` is invisible on them
   (male styles 5, 6, 7, 20, 24, 33, 34, 35, 40, 41 and female 21, 26, 34, 37, 39,
-  40, 41). Doram heads hold the entry but never paint it either.
+  40, 41). Doram heads hold the entry but never paint it either, so they are
+  skipped by job id without reading the sprite at all.
 - **Only the head frames that face the camera carry irises** — images 0, 1 and 2
   of the head sprite, which is to say the south, south-west and south-east
   facings of the stand, walk and sit animations. Turn the character away, or put

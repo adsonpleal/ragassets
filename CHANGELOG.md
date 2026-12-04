@@ -36,13 +36,12 @@ and do not describe the system today. Check the date before trusting an entry;
   black), so the parameter is simply invisible on those heads. Of the 66 that do,
   only head images 0-2 carry irises — the camera-facing frames of stand, walk and
   sit — so a character turned away, attacking or casting has no colour pixel to
-  change. And male style 42
-  uses the entry for a *hair shade* — 31 to 53 pixels an image, against at most 2
+  change. And male style 42 uses the entry for a *hair shade* — 31 to 53 pixels an image, against at most 2
   for a real iris, and the only group whose head palettes dye that entry along
   with the hair. A pixel cap (6 an image) tells the two apart, so that head comes
   back untouched rather than speckled with the requested colour. Doram heads hold
-  the entry but never paint it, so nothing happens there either, and nothing
-  errors.
+  the entry but never paint it, so they are skipped by job id — nothing happens
+  there, and nothing errors.
 
 ## 2026-11-25
 

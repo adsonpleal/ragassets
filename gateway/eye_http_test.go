@@ -43,14 +43,7 @@ func TestBuildRequest_EyeColor(t *testing.T) {
 			t.Errorf("%s: %v", tc.query, err)
 			continue
 		}
-		switch {
-		case tc.want == nil && req.EyeColor != nil:
-			t.Errorf("%s: EyeColor = %+v, want nil", tc.query, *req.EyeColor)
-		case tc.want != nil && req.EyeColor == nil:
-			t.Errorf("%s: EyeColor = nil, want %+v", tc.query, *tc.want)
-		case tc.want != nil && *req.EyeColor != *tc.want:
-			t.Errorf("%s: EyeColor = %+v, want %+v", tc.query, *req.EyeColor, *tc.want)
-		}
+		wantColor(t, tc.query, "EyeColor", req.EyeColor, tc.want)
 	}
 }
 

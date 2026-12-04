@@ -16,16 +16,17 @@ package engine
 //   - the 756 head palettes (84 sprites x 9 hair dyes) leave that entry alone in
 //     83 of the 84 style/sex groups, which is why recolouring it survives a hair
 //     dye;
-//   - 63 of the 84 sprites actually paint it, one or two pixels per image — the
-//     iris pixel of each eye. 20 sprites never paint it (their eyes are drawn in
-//     pure black and have no colour pixel to change), and one, male style 42, uses
-//     the entry for a hair shade instead: 31-53 pixels per image, and the only
-//     group whose head palettes dye that entry along with the hair.
+//   - 66 of the 84 sprites actually paint it, one pixel per iris and never more
+//     than 2 in an image. 17 never paint it (their eyes are drawn in pure black
+//     and have no colour pixel to change), and one, male style 42, uses the entry
+//     for a hair shade instead: up to 53 pixels per image, and the only group
+//     whose head palettes dye that entry along with the hair.
 //
-// That outlier is why the slot is pixel-counted before it is believed: a real eye
-// slot paints at most 2 pixels in an image, the hair-shade one at least 31, so a
-// cap anywhere between the two separates them. Without it, asking for blue eyes
-// speckles that head's hair blue.
+// That outlier is why the slot is pixel-counted before it is believed, and why
+// the cap below sits between the two populations. Without it, asking for blue
+// eyes speckles that head's hair blue. The census itself is the README's to
+// keep; what matters here is that one entry exists, is found by colour, and is
+// not believed past the cap.
 
 import (
 	"sync"
@@ -40,8 +41,8 @@ import (
 var eyeSlotColor = raster.Color{R: 0x80, G: 0xa3, B: 0x87, A: 0xFF}
 
 // maxEyePixelsPerImage is the most pixels one image may paint with a candidate
-// entry for it to still be read as an eye slot. See the measurements above: real
-// eye slots stop at 2, the one impostor starts at 31.
+// entry for it to still be read as an eye slot — comfortably above the 2 a real
+// pair of irises needs and far below the impostor's 31. See above.
 const maxEyePixelsPerImage = 6
 
 // eyeSlots memoises eyeSlot per head sprite name. The lookup decodes every image
@@ -53,49 +54,44 @@ var eyeSlots sync.Map // string -> int, -1 meaning "no eye slot"
 // applyEyeColor repaints the head palette's eye entry with the requested colour.
 //
 // Only the head is touched: no body, weapon or headgear sprite carries an eye.
-// A sprite with no eye slot — Doram heads hold the entry but never paint it,
-// and male style 42 holds a hair shade there — is left exactly as it was, so the
-// parameter is a silent no-op rather than an error. A client iterating heads
-// should not have to know which ones have visible irises.
+// A head with no eye slot — male style 42, whose entry is a hair shade — is left
+// exactly as it was, so the parameter is a silent no-op rather than an error. A
+// client iterating heads should not have to know which ones have visible irises.
 func applyEyeColor(req Request, head *sprite.Sprite, headName string) {
 	if req.EyeColor == nil || head == nil || head.Spr == nil || headName == "" {
 		return
 	}
-	if !resolve.IsPlayer(req.Job) {
+	// Doram is settled by job rather than by sprite: their heads do hold the
+	// entry and simply never paint it, so recolouring it would be invisible —
+	// but finding that out from the asset means decoding every one of its
+	// images. applySkin draws the same line for the same reason.
+	if !resolve.IsPlayer(req.Job) || resolve.IsDoram(req.Job) {
 		return
 	}
-	i, ok := eyeSlot(head.Spr, headName)
-	if !ok {
+	i := eyeSlot(head.Spr, headName)
+	if i < 0 {
 		return
 	}
-	src := head.Palette
-	if src == nil {
-		src = head.Spr.Palette()
-	}
-	if i >= len(src) {
+	out := privatePalette(head.Palette, head.Spr.Palette())
+	if i >= len(out) {
 		return
 	}
-	out := make(roformat.Palette, len(src))
-	copy(out, src)
 	// Keep the entry's own alpha: the requested colour says what to paint, not
 	// whether the pixel is drawn at all.
-	c := *req.EyeColor
-	c.A = src[i].A
-	out[i] = c
+	out[i] = req.EyeColor.WithAlpha(out[i].A)
 	head.Palette = out
 }
 
 // eyeSlot locates the sprite's eye palette entry, by the colour the game paints
 // irises with rather than by index, and only when the sprite uses it the way an
-// eye slot is used.
-func eyeSlot(spr *roformat.Spr, name string) (int, bool) {
+// eye slot is used. -1 means there is none to repaint.
+func eyeSlot(spr *roformat.Spr, name string) int {
 	if v, ok := eyeSlots.Load(name); ok {
-		i := v.(int)
-		return i, i >= 0
+		return v.(int)
 	}
 	i := findEyeSlot(spr)
 	eyeSlots.Store(name, i)
-	return i, i >= 0
+	return i
 }
 
 func findEyeSlot(spr *roformat.Spr) int {
