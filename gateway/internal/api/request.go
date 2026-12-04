@@ -186,6 +186,16 @@ func BuildRequest(q url.Values) (engine.Request, string, error) {
 		req.SkinColor = &c
 	}
 
+	// Eye colour (fan-made too, and independent of the skin params: it repaints
+	// one palette entry of the head sprite, which no skin ramp claims).
+	if q.Has("eyeColor") {
+		c, err := parseHexColor("eyeColor", q.Get("eyeColor"))
+		if err != nil {
+			return req, "", err
+		}
+		req.EyeColor = &c
+	}
+
 	req.Canvas = q.Get("canvas")
 
 	// Still-vs-animation rule.

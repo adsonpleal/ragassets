@@ -134,6 +134,7 @@ parameter:
 | `headPalette` | integer | `-1` = standard. |
 | `skinTone` | `1`–`4` (or `default`) | **Fan-made — see below.** `1` (the default) is the untouched original; `2`–`4` are progressively deeper tones. |
 | `skinColor` | hex `RRGGBB` | **Fan-made — see below.** A custom skin colour, e.g. `skinColor=8a5a3b`. A full 8-step ramp with the sprite's own shading is generated from it, not a flat fill. Mutually exclusive with `skinTone`. |
+| `eyeColor` | hex `RRGGBB` | **Fan-made — see below.** The character's eye colour, e.g. `eyeColor=2f6fd0`. Repaints the head sprite's single iris entry, so it combines freely with `skinTone`/`skinColor` and with `headPalette`. |
 | `headdir` | `straight`/`left`/`right`/`all` or `0`/`1`/`2`/`3` | Default all. For stand/sit, `straight`/`left`/`right` pin the head to that facing across the whole animation (the body still animates); `all` cycles the head through directions. |
 | `madogearType` | `robot`/`suit` or `0`/`2` | |
 | `enableShadow` | boolean | `true`/`false`. |
@@ -176,6 +177,43 @@ Where the skin ramp sits in a palette is **not** fixed, so it is not guessed at
 render time. It is baked per sprite by `cmd/gen-skin-table` — see
 [Regenerating the skin table](#regenerating-the-skin-table).
 
+#### Eye colour — fan-made as well
+
+**Ragnarok Online has no eye-colour option either.** A character's irises are
+painted into the head sprite's palette and every player in the game wears the
+same ones. They are painted into **one** palette entry, though, which is what
+makes `eyeColor` possible: replacing that entry recolours the eyes in every
+frame that draws them, across every animation, and leaves hair, skin and
+clothing untouched. It is independent of the skin parameters — different entries — so
+`eyeColor=2f6fd0&skinTone=3` does both.
+
+The entry is found by colour rather than by index. Across the 84 human head
+sprites this client ships (42 styles x 2 sexes), every one holds `0x80a387` — the
+desaturated green the game draws irises with — at exactly one index, and the
+client's own head palettes leave it alone for 83 of the 84 style/sex groups,
+which is why a hair dye cannot wash the chosen colour away.
+
+Three limits worth knowing, all measured rather than assumed:
+
+- **17 of the 84 heads never paint that entry.** Their eyes are drawn in pure
+  black and have no colour pixel to change, so `eyeColor` is invisible on them
+  (male styles 5, 6, 7, 20, 24, 33, 34, 35, 40, 41 and female 21, 26, 34, 37, 39,
+  40, 41). Doram heads hold the entry but never paint it either, so they are
+  skipped by job id without reading the sprite at all.
+- **Only the head frames that face the camera carry irises** — images 0, 1 and 2
+  of the head sprite, which is to say the south, south-west and south-east
+  facings of the stand, walk and sit animations. Turn the character away, or put
+  it in an attack, cast, pickup, hurt or dead pose, and the eyes are drawn with no
+  colour pixel at all. 63 of the 84 sprites paint image 0, 42 paint image 1, 5
+  paint image 2.
+- **Male style 42 uses that entry for a hair shade**, 31-53 pixels an image
+  against at most 2 for a real iris. It is detected by that pixel count and left
+  alone, rather than having its hair speckled with the requested colour.
+
+And the size of it: an iris is **one pixel**, so a character facing the camera
+carries two pixels of eye colour. That is the resolution the game's own art gives
+it. The change is real wherever it is drawn, and it is small.
+
 ### Examples
 
 ```
@@ -186,6 +224,7 @@ render time. It is baked per sprite by `cmd/gen-skin-table` — see
 /image?job=0&canvas=200x200+75+175&action=93
 /image?job=4069&gender=female&skinTone=3  # fan-made skin tone (not in the game)
 /image?job=4069&gender=female&skinColor=8a5a3b
+/image?job=4069&gender=female&eyeColor=2f6fd0  # fan-made eye colour (not in the game)
 ```
 
 ### Understanding `action` (animations & directions)

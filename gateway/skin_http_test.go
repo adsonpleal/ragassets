@@ -52,14 +52,7 @@ func TestBuildRequest_Skin(t *testing.T) {
 		if req.SkinTone != tc.wantTone {
 			t.Errorf("%s: SkinTone = %d, want %d", tc.query, req.SkinTone, tc.wantTone)
 		}
-		switch {
-		case tc.wantColor == nil && req.SkinColor != nil:
-			t.Errorf("%s: SkinColor = %+v, want nil", tc.query, *req.SkinColor)
-		case tc.wantColor != nil && req.SkinColor == nil:
-			t.Errorf("%s: SkinColor = nil, want %+v", tc.query, *tc.wantColor)
-		case tc.wantColor != nil && *req.SkinColor != *tc.wantColor:
-			t.Errorf("%s: SkinColor = %+v, want %+v", tc.query, *req.SkinColor, *tc.wantColor)
-		}
+		wantColor(t, tc.query, "SkinColor", req.SkinColor, tc.wantColor)
 	}
 }
 

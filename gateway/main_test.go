@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/json"
+	"github.com/ragassets/gateway/internal/render/raster"
 	"image/png"
 	"math"
 	"net/http"
@@ -32,6 +33,21 @@ func newTestServer(t *testing.T) *server {
 		cfg:    config{resourceDir: root, port: "0"},
 		eng:    engine.New(root, resolve.DefaultTables()),
 		flight: newFlightGroup(),
+	}
+}
+
+// wantColor compares an optional colour param against what BuildRequest parsed.
+// Shared by the skin and eye tables, which ask the same question of different
+// fields: nil means "the param was absent, so the field must stay nil".
+func wantColor(t *testing.T, query, field string, got, want *raster.Color) {
+	t.Helper()
+	switch {
+	case want == nil && got != nil:
+		t.Errorf("%s: %s = %+v, want nil", query, field, *got)
+	case want != nil && got == nil:
+		t.Errorf("%s: %s = nil, want %+v", query, field, *want)
+	case want != nil && *got != *want:
+		t.Errorf("%s: %s = %+v, want %+v", query, field, *got, *want)
 	}
 }
 
