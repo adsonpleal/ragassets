@@ -69,6 +69,15 @@ rewrite. Locally the two can share a tree; on the box they must not.
   process serves a patched sprite stale and 404s a new effect file forever.
 - **A missing sprite returns 500, not 404.** Pre-existing; the render fails rather
   than reporting absence.
+- **A patch that ships `data/luafiles514/` leaves the baked resolver stale**, and
+  then new job ids return 500 and new headgear renders as nothing. The cycle logs
+  a loud warning and stops there on purpose, because the fix recompiles the
+  renderer. Run `tools/rebake-resolver.sh` **on the box** — it has a 32-bit
+  `lua5.1:armhf` under qemu, which is what reads the client's Lua 5.1 bytecode,
+  and it gates on the golden render tests before restarting anything. It leaves
+  the regenerated JSON and baked Go source uncommitted: commit and push them, or
+  the next `git pull` there reverts to the stale tables. The `deploy` skill has
+  the detail.
 - **Port 80 must stay open on the box.** Nothing serves on it but the redirect to
   HTTPS — it is there so Caddy can answer the ACME HTTP-01 challenge when the
   certificate renews every 60 days. Close it and the site dies 30 days later.

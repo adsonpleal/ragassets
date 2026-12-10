@@ -379,6 +379,9 @@
   "1696": {
     "default": 171
   },
+  "1697": {
+    "default": 143
+  },
   "1701": {
     "default": 152
   },
@@ -1045,23 +1048,23 @@
     "default": 143
   },
   "2254": {
-    "default": 304,
+    "default": 404,
     "ignoreRiding": true
   },
   "2255": {
-    "default": 304,
+    "default": 404,
     "ignoreRiding": true
   },
   "2256": {
-    "default": 304,
+    "default": 404,
     "ignoreRiding": true
   },
   "2257": {
-    "default": 304,
+    "default": 404,
     "ignoreRiding": true
   },
   "2258": {
-    "default": 304,
+    "default": 404,
     "ignoreRiding": true
   },
   "2261": {
@@ -1657,6 +1660,10 @@
   },
   "2789": {
     "default": 143
+  },
+  "2790": {
+    "default": 404,
+    "ignoreRiding": true
   },
   "2795": {
     "default": 301
