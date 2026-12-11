@@ -14,6 +14,25 @@ rates and `CF-Cache-Status` observations in older entries were real when taken
 and do not describe the system today. Check the date before trusting an entry;
 `CLAUDE.md` and `README.md` describe the current state.
 
+## 2026-12-11
+
+### Added
+- **`/raw/patch.json`: the client patch the box is serving, as `{seq, updatedAt}`.**
+  The patch cycle's position lived only in `/var/lib/ragassets/patch-state.json`,
+  which nothing serves, so a sibling project could learn of a client update only
+  by noticing that some other table had changed. `tools/patch-cycle.mjs` now
+  writes `resources/raw/patch.json` whenever the state's `seq` differs from the
+  one already published. That happens after the cycle has restarted the gateway,
+  so by the time the file moves the patched assets are live. It goes out under
+  the existing `/raw` policy (five minutes, then an ETag check), so polling it is
+  cheap.
+
+  `updatedAt` is when the box started serving that `seq`, not the state file's
+  `updatedAt`, which also ticks on failed cycles and etag-only changes. The
+  comparison runs on every poll, so the first poll after this deploys backfills
+  the file from the current state; that one `updatedAt` is the backfill time.
+  Writing the file is best-effort and never fails a cycle.
+
 ## 2026-12-03
 
 ### Added
