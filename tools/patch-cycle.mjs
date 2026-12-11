@@ -82,6 +82,35 @@ function writeState(next) {
   renameSync(tmp, STATE);
 }
 
+// The public face of the state file: /raw/patch.json, {seq, updatedAt}. The state
+// file itself lives in /var/lib/ragassets and nothing serves it, so without this
+// a sibling project could only learn of a client update by noticing that some
+// other table changed. /raw goes out under CacheRevalidate (five minutes, then
+// an ETag check) and the handler opens the file per request, so it is live as
+// soon as it is renamed into place, without a restart.
+//
+// Written only when seq moves, so updatedAt means "when the box started serving
+// this seq", not the state file's updatedAt, which also ticks on a failed cycle
+// or an etag-only change. It is compared against the state on every run — one
+// small read, no write on a 304 — which also backfills it on a box that predates
+// it. Best-effort: it is announcement, and must never fail a cycle or the state
+// write that protects the patch from being skipped.
+function publishPatch(state) {
+  if (!state || !Number.isFinite(state.seq) || state.seq <= 0) return;
+  const out = join(DERIVED, "raw", "patch.json");
+  try {
+    if (existsSync(out) && JSON.parse(readFileSync(out, "utf8")).seq === state.seq) return;
+    mkdirSync(dirname(out), { recursive: true });
+    // patch.json.tmp fails the /raw name pattern, so a reader never sees it half-written.
+    const tmp = `${out}.tmp`;
+    writeFileSync(tmp, JSON.stringify({ seq: state.seq, updatedAt: new Date().toISOString() }) + "\n");
+    renameSync(tmp, out);
+    log(`published ${out} at seq ${state.seq}`);
+  } catch (e) {
+    log(`could not publish ${out} (ignored): ${e?.message ?? e}`);
+  }
+}
+
 function run(cmd, args, opts = {}) {
   log(`$ ${cmd} ${args.join(" ")}`);
   execFileSync(cmd, args, { cwd: REPO, stdio: ["ignore", "inherit", "inherit"], ...opts });
@@ -229,7 +258,14 @@ function itemInfoPath() {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  await poll(args);
+  // Every path out of poll — 304, seed, success, a handled failure — publishes
+  // whatever seq the state file now holds. A thrown error skips it: exit 1 means
+  // a broken invariant, and then the state is not to be trusted either.
+  if (!args.dryRun) publishPatch(readState());
+}
 
+async function poll(args) {
   let state = readState();
   if (!state && !args.seed && args.forceSeq === undefined) {
     // Never default to 0. That asks for the entire archive history, which
