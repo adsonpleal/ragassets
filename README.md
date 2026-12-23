@@ -434,7 +434,10 @@ client's own hat-effect table, `HatEffectInfo/HatEffectInfo.lub`, which maps eac
 from `HatEffectInfo/HatEffectIds.lub` loaded into the same Lua globals, or the
 table's keys come back unresolved. It has no item ids — the item → hat-effect
 link is server-side — so the costume still has to be matched by hand, but it
-settles *which* `.str` an ambiguous folder plays.
+settles *which* `.str` an ambiguous folder plays. When the resource name leads
+nowhere (`MCircle_Wonderland` plays `HAT_EF_rabbit_aura`), rAthena's
+`item_db_equip.yml` publishes that link as the item's `hateffect` script; check
+it against the item's collection art before writing the entry.
 
 One costume reaches this set from the garment side rather than the accessory
 side. A garment's `.act` files are never blank, so "the visual is an effect" shows
