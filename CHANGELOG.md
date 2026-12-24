@@ -14,6 +14,34 @@ rates and `CF-Cache-Status` observations in older entries were real when taken
 and do not describe the system today. Check the date before trusting an entry;
 `CLAUDE.md` and `README.md` describe the current state.
 
+## 2026-12-23
+
+### Added
+- **Three more effect-only costumes are served**, so `/effects/index.json` goes
+  from 27 to 30 items. `480298` was reported from the board as missing
+  (`3hb9i6JokQtbY4tIdDVH`); the other two came out of checking its siblings.
+
+  | item | resource | hat effect | bundle |
+  |---|---|---|---|
+  | `480298` [Visual] Aura das Maravilhas | `MCircle_Wonderland` | `HAT_EF_rabbit_aura` | `mcircle_wonderland` |
+  | `20439` [Visual] Brilho do Sol | `새해의빛` | `HAT_EF_Glow_Of_New_Year` | `glowofnewyear` |
+  | `5914` [Visual] Borboletas Douradas | `C나비의날갯짓` | `HAT_EF_Flutter_Butterfly` | `flutter_butterfly` |
+
+  None of the three resource names leads to its effect: `MCircle_Wonderland` is
+  neither an `efst_magiccircle*` nor the `efst_alice_tea` its sibling `410231`
+  plays. The item → `HAT_EF_*` half comes from rAthena's `item_db_equip.yml`,
+  whose `hateffect` script names the constant for each id, and the
+  `HAT_EF_*` → `.str` half from this client's own `HatEffectInfo.lub`.
+
+  Each was then checked against the item's collection artwork, which does not
+  depend on rAthena being right. `480298`'s shows the bundle's own textures: the
+  rabbit-face floor, the spade and diamond cards, the star, the carrot and the
+  chocolate bar. `5914`'s is golden butterflies and `20439`'s a sun halo, as are
+  theirs.
+
+  **The effects have to be re-extracted on the box after this deploys**
+  (`--effects`); the code alone publishes nothing.
+
 ## 2026-12-11
 
 ### Added

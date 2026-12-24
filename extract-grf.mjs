@@ -3080,6 +3080,18 @@ const STR_OVERRIDE = {
   "음계의오오라": "data/texture/effect/efst_decoration_of_music/note_1.str", //       HAT_EF_decoration_of_music
   "토끼리본모자": "data/texture/effect/efst_rabbit_aura/toto.str", //                 HAT_EF_rabbit_aura
   teaparty_wonderland: "data/texture/effect/efst_alice_tea/alice02.str", //          HAT_EF_alice_tea
+  // These three name nothing the client's table can be joined on, so the item →
+  // HAT_EF_* half is rAthena's item_db_equip.yml (the `hateffect` script of each
+  // id, the same authority STONE_HAT_EFFECT uses) and the HAT_EF_* → .str half is
+  // HatEffectInfo.lub. Each was then matched against the item's own collection
+  // art, because a server emulator's table can be wrong. For 480298 that art is
+  // the bundle's textures almost one for one: the rabbit-face floor, the spade and
+  // diamond cards, the star, the carrot and the chocolate bar.
+  mcircle_wonderland: "data/texture/effect/efst_rabbit_aura/toto.str", //            480298 HAT_EF_rabbit_aura
+  "새해의빛": "data/texture/effect/efst_glowofnewyear/halo.str", //                   20439 HAT_EF_Glow_Of_New_Year
+  // Not efst_flutterbutterfly_bl, which is a different effect under the same
+  // basename (HAT_EF_C_FlutterButterfly_BL) and is no item of ours.
+  "c나비의날갯짓": "data/texture/effect/efst_flutter_butterfly/flutter_butterfly.str", // 5914 HAT_EF_Flutter_Butterfly
 };
 
 // ---------------------------------------------------------------------------

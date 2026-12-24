@@ -1547,6 +1547,9 @@ test("STR_OVERRIDE resolves the romanized costumes to the .str the client plays"
     "data/texture/effect/efst_decoration_of_music/note_1.str",
     "data/texture/effect/efst_rabbit_aura/toto.str",
     "data/texture/effect/efst_alice_tea/alice02.str",
+    "data/texture/effect/efst_glowofnewyear/halo.str",
+    "data/texture/effect/efst_flutterbutterfly_bl/flutter_butterfly.str",
+    "data/texture/effect/efst_flutter_butterfly/flutter_butterfly.str",
   ];
   const cases = [
     ["흩날리는낙엽", "efst_maple_falls/maple_falls.str"], //        HAT_EF_Maple_Falls, not dandan1.str
@@ -1555,10 +1558,24 @@ test("STR_OVERRIDE resolves the romanized costumes to the .str the client plays"
     ["음계의오오라", "efst_decoration_of_music/note_1.str"], //     HAT_EF_decoration_of_music
     ["토끼리본모자", "efst_rabbit_aura/toto.str"], //               HAT_EF_rabbit_aura
     ["Teaparty_Wonderland", "efst_alice_tea/alice02.str"], //      HAT_EF_alice_tea
+    ["MCircle_Wonderland", "efst_rabbit_aura/toto.str"], //        HAT_EF_rabbit_aura, not an efst_magiccircle one
+    ["새해의빛", "efst_glowofnewyear/halo.str"], //                  HAT_EF_Glow_Of_New_Year
+    ["C나비의날갯짓", "efst_flutter_butterfly/flutter_butterfly.str"], // HAT_EF_Flutter_Butterfly, not the _bl folder
   ];
   for (const [res, want] of cases) {
     assert.equal(resolveStr(index, res)?.str, "data/texture/effect/" + want, res);
   }
+});
+
+// The bundle key is a URL segment the gateway only serves as [a-z0-9_], so a
+// Korean-named costume has to come out under its romanized folder.
+test("effectKey gives the overridden costumes a servable key", () => {
+  assert.equal(effectKey("MCircle_Wonderland", "data/texture/effect/efst_rabbit_aura/toto.str"), "mcircle_wonderland");
+  assert.equal(effectKey("새해의빛", "data/texture/effect/efst_glowofnewyear/halo.str"), "glowofnewyear");
+  assert.equal(
+    effectKey("C나비의날갯짓", "data/texture/effect/efst_flutter_butterfly/flutter_butterfly.str"),
+    "flutter_butterfly",
+  );
 });
 
 // toto.str (the rabbit aura) is the one effect in the client whose header maxKey
